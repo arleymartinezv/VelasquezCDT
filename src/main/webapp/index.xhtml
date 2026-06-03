@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>VelasquezCDT – Simulador de CDT</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <h:outputStylesheet library="css" name="estilos.css" />
+</h:head>
+
+<h:body>
+
+    <h:form id="formMenu">
+        <p:menubar styleClass="menu-principal" autoDisplay="true">
+            <p:menuitem value="Inicio"           icon="pi pi-home"
+                        url="index.xhtml" />
+            <p:menuitem value="Nueva Simulación" icon="pi pi-plus-circle"
+                        action="#{simuladorBean.nuevaSimulacion}"
+                        ajax="false" />
+            <p:menuitem value="Ver Historial"    icon="pi pi-list"
+                        url="resultado.xhtml" />
+            <p:submenu label="Información" icon="pi pi-info-circle">
+                <p:menuitem value="Brayan Arley Velásquez Martínez."
+                            icon="pi pi-user" />
+                <p:menuitem value="Programación Avanzada – Grupo 302"
+                            icon="pi pi-graduation-cap" />
+                <p:menuitem value="Universidad Distrital"
+                            icon="pi pi-building" />
+            </p:submenu>
+        </p:menubar>
+    </h:form>
+
+    <p:growl id="growl" showDetail="true" life="4000" />
+
+    <div class="page-header">
+        <h1><i class="pi pi-dollar" /> Simulador CDT</h1>
+        <p>Calcula  tus rendimientos financieros con certificados de depósito a término</p>
+    </div>
+
+    <div class="main-layout">
+    
+        <p:panel header="¿Qué es un CDT?" styleClass="info-panel"
+                 toggleable="true" collapsed="false">
+
+            <p:graphicImage name="cdt.png" library="images"
+                            styleClass="img-circular" alt="Inversión CDT" />
+
+            <p class="info-texto">
+                Un <strong>Certificado de Depósito a Término (CDT)</strong>
+                es un producto financiero ofrecido por entidades bancarias,
+                en el cual el inversionista deposita una cantidad de dinero
+                por un plazo determinado a cambio de una tasa de interés fija.
+            </p>
+
+            <p:panel header="Características principales"
+                     styleClass="sub-panel" toggleable="true">
+                <ul class="features-list">
+                    <li><i class="pi pi-check-circle" /> Inversión de bajo riesgo respaldada por la entidad.</li>
+                    <li><i class="pi pi-check-circle" /> Plazo mínimo: 30 días.</li>
+                    <li><i class="pi pi-check-circle" /> Tasa de interés fija pactada al inicio.</li>
+                    <li><i class="pi pi-check-circle" /> Rendimientos sujetos a retención en la fuente.</li>
+                    <li><i class="pi pi-check-circle" /> Ideal para perfil de riesgo conservador.</li>
+                </ul>
+            </p:panel>
+        </p:panel>
+
+        <p:panel header="Ingrese sus datos para simular" styleClass="form-panel">
+
+            <h:form id="formSimulador">
+
+                <p:messages id="msgs" showDetail="true" showSummary="false"
+                             closable="true" />
+                             
+                <div class="form-section-title">
+                    <i class="pi pi-user" /> Datos del Cliente
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <p:outputLabel for="nombres" value="Nombres" />
+                        <p:inputText id="nombres"
+                                     value="#{simuladorBean.cliente.nombres}"
+                                     required="true"
+                                     requiredMessage="Los nombres son obligatorios."
+                                     validatorMessage="Solo se permiten letras y espacios."
+                                     placeholder="Ejemplo: Noe"
+                                     styleClass="w-full">
+                            <f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" />
+                        </p:inputText>
+                        <p:message for="nombres" />
+                    </div>
+
+                    <div class="form-field">
+                        <p:outputLabel for="apellidos" value="Apellidos" />
+                        <p:inputText id="apellidos"
+                                     value="#{simuladorBean.cliente.apellidos}"
+                                     required="true"
+                                     requiredMessage="Los apellidos son obligatorios."
+                                     validatorMessage="Solo se permiten letras y espacios."
+                                     placeholder="Ejemplo: Arcos"
+                                     styleClass="w-full">
+                            <f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" />
+                        </p:inputText>
+                        <p:message for="apellidos" />
+                    </div>
+                    
+                    <div class="form-field">
+                        <p:outputLabel for="correo" value="Correo electrónico" />
+                        <p:inputText id="correo"
+                                     value="#{simuladorBean.cliente.correo}"
+                                     required="true"
+                                     requiredMessage="El correo es obligatorio."
+                                     validatorMessage="Ingrese un correo válido."
+                                     placeholder="narcosm@udistrital.edu.co"
+                                     styleClass="w-full">
+                            <f:validateRegex pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$" />
+                        </p:inputText>
+                        <p:message for="correo" />
+                    </div>
+
+                    <div class="form-field">
+                        <p:outputLabel for="telefono" value="Teléfono" />
+                        <p:inputText id="telefono"
+                                     value="#{simuladorBean.cliente.telefono}"
+                                     required="true"
+                                     requiredMessage="El teléfono es obligatorio."
+                                     validatorMessage="Solo se permiten números."
+                                     placeholder="3001234567"
+                                     styleClass="w-full">
+                            <f:validateRegex pattern="^[0-9]{7,12}$" />
+                        </p:inputText>
+                        <p:message for="telefono" />
+                    </div>
+
+                </div>
+
+                <div class="form-section-title" style="margin-top:1.5rem">
+                    <i class="pi pi-chart-line" /> Parámetros del CDT
+                </div>
+
+                <div class="form-grid">
+                
+                    <div class="form-field">
+                        <p:outputLabel for="dias" value="Plazo (días) — mínimo 30" />
+                        <p:spinner id="dias"
+                                   value="#{simuladorBean.cdt.dias}"
+                                   required="true"
+                                   requiredMessage="El plazo en días es obligatorio."
+                                   min="30"
+                                   max="3650"
+                                   stepFactor="1"
+                                   styleClass="w-full">
+                        </p:spinner>
+                        <p:message for="dias" />
+                    </div>
+                    
+                    <div class="form-field">
+                        <p:outputLabel for="valorInvertido" value="Capital a invertir ($) — mínimo $2.000.000" />
+                        <p:inputNumber id="valorInvertido"
+                                       value="#{simuladorBean.cdt.valorInvertido}"
+                                       required="true"
+                                       requiredMessage="El valor a invertir es obligatorio."
+                                       minValue="2000000"
+                                       maxValue="999999999999"
+                                       decimalPlaces="0"
+                                       thousandSeparator="."
+                                       decimalSeparator=","
+                                       symbol="$ "
+                                       symbolPosition="p"
+                                       placeholder="$ 2.000.000"
+                                       styleClass="w-full">
+                        </p:inputNumber>
+                        <p:message for="valorInvertido" />
+                    </div>
+
+                    <div class="form-field full-width">
+                        <p:outputLabel for="tasaInteres" value="Tasa de interés anual (%)" />
+                        <p:inputNumber id="tasaInteres"
+                                       value="#{simuladorBean.cdt.tasaInteresAnual}"
+                                       required="true"
+                                       requiredMessage="La tasa de interés es obligatoria."
+                                       minValue="0.1"
+                                       maxValue="10"
+                                       decimalPlaces="1"
+                                       decimalSeparator=","
+                                       thousandSeparator="."
+                                       symbol=" %"
+                                       symbolPosition="s"
+                                       placeholder="8 %"
+                                       styleClass="w-full">
+                        </p:inputNumber>
+                        <p:message for="tasaInteres" />
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <p:commandButton value="Calcular Simulación CDT"
+                                     icon="pi pi-calculator"
+                                     action="#{simuladorBean.simular}"
+                                     update="msgs growl"
+                                     styleClass="btn-simular"
+                                     validateClient="false" />
+
+                    <p:commandButton value="Limpiar Formulario"
+                                     icon="pi pi-refresh"
+                                     action="#{simuladorBean.nuevaSimulacion}"
+                                     immediate="true"
+                                     styleClass="btn-limpiar-form"
+                                     ajax="false" />
+                </div>
+
+            </h:form>
+        </p:panel>
+
+    </div>
+
+    <div class="page-footer">
+        <span><i class="pi pi-user" /> Brayan Arley Velásquez Martínez | 20172578001</span>
+        <span><i class="pi pi-graduation-cap" /> Programación Avanzada – Grupo 302 – Universidad Distrital</span>
+    </div>
+
+</h:body>
+</html>

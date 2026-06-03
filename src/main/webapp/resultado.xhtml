@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>VelasquezCDT – Resultado de Simulación</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <h:outputStylesheet library="css" name="estilos.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</h:head>
+
+<h:body>
+
+    <h:form id="formMenu">
+        <p:menubar styleClass="menu-principal" autoDisplay="true">
+            <p:menuitem value="Inicio"           icon="pi pi-home"
+                        url="index.xhtml" />
+            <p:menuitem value="Nueva Simulación" icon="pi pi-plus-circle"
+                        action="#{simuladorBean.nuevaSimulacion}"
+                        ajax="false" />
+            <p:menuitem value="Ver Historial"    icon="pi pi-list"
+                        url="resultado.xhtml" />
+            <p:submenu label="Información" icon="pi pi-info-circle">
+                <p:menuitem value="Autor: Brayan Arley Velásquez M."
+                            icon="pi pi-user" />
+                <p:menuitem value="Programación Avanzada – Sección 302"
+                            icon="pi pi-graduation-cap" />
+            </p:submenu>
+        </p:menubar>
+    </h:form>
+
+    <p:growl id="growl" showDetail="true" life="4000" />
+
+    <div class="page-header resultado-header">
+        <h1><i class="pi pi-chart-bar" /> Resultado de Simulación CDT</h1>
+        <p>Visualiza y gestiona el historial de tus simulaciones financieras</p>
+    </div>
+
+    <div class="resultado-container">
+
+        <p:accordionPanel id="acordeonPrincipal"
+                          multiple="true"
+                          dynamic="true"
+                          cache="false"
+                          activeIndex="0,1,2"
+                          styleClass="acordeon-principal">
+
+            <p:tab title="📊 Resumen de Última Inversión"
+                   rendered="#{simuladorBean.haySimulaciones}">
+
+                <div class="resumen-grid">
+
+                    <div class="resumen-card capital">
+                        <div class="resumen-icon"><i class="pi pi-wallet" /></div>
+                        <div class="resumen-label">Capital Invertido</div>
+                        <div class="resumen-valor">
+                            <h:outputText value="#{simuladorBean.simulaciones[simuladorBean.simulaciones.size()-1].cdt.valorInvertido}">
+                                <f:convertNumber type="currency" currencySymbol="$"
+                                                 locale="es_CO" maxFractionDigits="0" />
+                            </h:outputText>
+                        </div>
+                    </div>
+
+                    <div class="resumen-card ganancia">
+                        <div class="resumen-icon"><i class="pi pi-trending-up" /></div>
+                        <div class="resumen-label">Ganancia Bruta</div>
+                        <div class="resumen-valor ganancia-text">
+                            <h:outputText value="#{simuladorBean.simulaciones[simuladorBean.simulaciones.size()-1].cdt.gananciaBruta}">
+                                <f:convertNumber type="currency" currencySymbol="$"
+                                                 locale="es_CO" maxFractionDigits="0" />
+                            </h:outputText>
+                        </div>
+                    </div>
+
+                    <div class="resumen-card futuro">
+                        <div class="resumen-icon"><i class="pi pi-star" /></div>
+                        <div class="resumen-label">Valor Futuro Total</div>
+                        <div class="resumen-valor">
+                            <h:outputText value="#{simuladorBean.simulaciones[simuladorBean.simulaciones.size()-1].cdt.valorFuturo}">
+                                <f:convertNumber type="currency" currencySymbol="$"
+                                                 locale="es_CO" maxFractionDigits="0" />
+                            </h:outputText>
+                        </div>
+                    </div>
+
+                    <div class="resumen-card dias">
+                        <div class="resumen-icon"><i class="pi pi-calendar" /></div>
+                        <div class="resumen-label">Plazo</div>
+                        <div class="resumen-valor">
+                            <h:outputText value="#{simuladorBean.simulaciones[simuladorBean.simulaciones.size()-1].cdt.dias}" /> días
+                        </div>
+                    </div>
+
+                </div>
+
+            </p:tab>
+
+            <p:tab title="📋 Historial de Simulaciones">
+
+                <h:form id="formHistorial">
+                
+                    <p:dataTable id="tablaHistorial"
+                                 value="#{simuladorBean.simulaciones}"
+                                 var="sim"
+                                 rowIndexVar="rowIndex"
+                                 paginator="true"
+                                 rows="5"
+                                 rowsPerPageTemplate="5,10,15"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 sortMode="multiple"
+                                 rowHover="true"
+                                 emptyMessage="No hay simulaciones registradas. ¡Realice su primera simulación!"
+                                 styleClass="tabla-historial"
+                                 resizableColumns="true"
+                                 showGridlines="true"
+                                 style="width:100%; table-layout:fixed;">
+
+                        <p:column headerText="No." style="width:55px; text-align:center">
+                            <h:outputText value="#{rowIndex + 1}" />
+                        </p:column>
+
+                        <p:column headerText="Nombres" sortBy="#{sim.cliente.nombres}"
+                                  style="width:130px">
+                            <h:outputText value="#{sim.cliente.nombres}" />
+                        </p:column>
+
+                        <p:column headerText="Apellidos" sortBy="#{sim.cliente.apellidos}"
+                                  style="width:130px">
+                            <h:outputText value="#{sim.cliente.apellidos}" />
+                        </p:column>
+
+                        <p:column headerText="Correo" style="width:180px">
+                            <h:outputText value="#{sim.cliente.correo}" />
+                        </p:column>
+
+                        <p:column headerText="Telefono" style="width:110px">
+                            <h:outputText value="#{sim.cliente.telefono}" />
+                        </p:column>
+                        
+                        <p:column headerText="Dias" sortBy="#{sim.cdt.dias}"
+                                  style="width:70px; text-align:center">
+                            <h:outputText value="#{sim.cdt.dias}" />
+                        </p:column>
+                        
+                        <p:column headerText="Inversion" sortBy="#{sim.cdt.valorInvertido}"
+                                  style="width:120px; text-align:right">
+                            <h:outputText value="#{sim.cdt.valorInvertido}">
+                                <f:convertNumber type="currency" currencySymbol="$"
+                                                 locale="es_CO" maxFractionDigits="0" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Tasa %" sortBy="#{sim.cdt.tasaInteresAnual}"
+                                  style="width:75px; text-align:center">
+                            <h:outputText value="#{sim.cdt.tasaInteresAnual}" />
+                            <h:outputText value="%" />
+                        </p:column>
+
+                        <p:column headerText="Ganancia" sortBy="#{sim.cdt.gananciaBruta}"
+                                  styleClass="col-ganancia" style="width:115px; text-align:right">
+                            <h:outputText value="#{sim.cdt.gananciaBruta}">
+                                <f:convertNumber type="currency" currencySymbol="$"
+                                                 locale="es_CO" maxFractionDigits="0" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Valor Futuro" sortBy="#{sim.cdt.valorFuturo}"
+                                  style="width:120px; text-align:right">
+                            <h:outputText value="#{sim.cdt.valorFuturo}">
+                                <f:convertNumber type="currency" currencySymbol="$"
+                                                 locale="es_CO" maxFractionDigits="0" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Accion" style="width:75px; text-align:center">
+                            <p:commandButton icon="pi pi-trash"
+                                             title="Eliminar registro"
+                                             styleClass="btn-eliminar-row"
+                                             action="#{simuladorBean.prepararEliminacion(rowIndex)}"
+                                             update="@none"
+                                             oncomplete="PF('dlgEliminar').show()"
+                                             ajax="true" />
+                        </p:column>
+
+                    </p:dataTable>
+
+                    <div class="tabla-acciones">
+                        <p:commandButton value="Limpiar Historial"
+                                         icon="pi pi-trash"
+                                         action="#{simuladorBean.limpiarRegistros}"
+                                         update="tablaHistorial growl"
+                                         styleClass="btn-limpiar"
+                                         onclick="return confirm('¿Eliminar TODOS los registros?')" />
+
+                        <p:commandButton value="Nueva Simulación"
+                                         icon="pi pi-plus"
+                                         action="#{simuladorBean.nuevaSimulacion}"
+                                         ajax="false"
+                                         styleClass="btn-nueva" />
+                    </div>
+
+                </h:form>
+            </p:tab>
+
+			<p:tab title="Grafica Comparativa">
+				<div class="grafica-container">
+					<h3>Comparacion de Simulaciones</h3>
+					<p class="grafica-desc">Valor Futuro vs Ganancia Bruta por
+						simulacion registrada.</p>
+
+					<span id="cdtChartData" style="display: none"> <h:outputText
+							value="#{simuladorBean.chartDataJson}" escape="false"
+							rendered="#{simuladorBean.haySimulaciones}" />
+					</span>
+
+					<div style="position: relative; width: 100%; height: 380px;"
+						rendered="#{simuladorBean.haySimulaciones}">
+						<canvas id="cdtBarChart"></canvas>
+					</div>
+
+					<p:panel rendered="#{!simuladorBean.haySimulaciones}"
+						styleClass="panel-vacio">
+						<h:outputText
+							value="No hay datos. Realice al menos una simulacion." />
+					</p:panel>
+
+					<script>
+            (function() {
+                var spanEl = document.getElementById('cdtChartData');
+                if (!spanEl || !spanEl.textContent.trim()) return;
+                try {
+                    var d = JSON.parse(spanEl.textContent.trim());
+                    var ctx = document.getElementById('cdtBarChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: d.labels,
+                            datasets: [
+                                {
+                                    label: 'Valor Futuro (COP)',
+                                    data: d.futuros,
+                                    backgroundColor: 'rgba(59,130,246,0.85)',
+                                    borderRadius: 6
+                                },
+                                {
+                                    label: 'Ganancia Bruta (COP)',
+                                    data: d.ganancias,
+                                    backgroundColor: 'rgba(16,185,129,0.85)',
+                                    borderRadius: 6
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'top' },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(ctx) {
+                                            return ctx.dataset.label + ': $' +
+                                                ctx.parsed.y.toLocaleString('es-CO');
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    ticks: {
+                                        callback: function(v) {
+                                            return '$' + v.toLocaleString('es-CO');
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } catch(e) { console.error('Chart error:', e); }
+            })();
+        	</script>
+				</div>
+			</p:tab>
+
+
+        </p:accordionPanel>
+
+    </div>
+
+    <p:dialog header="⚠ Confirmar Eliminación"
+              widgetVar="dlgEliminar"
+              modal="true"
+              closable="true"
+              resizable="false"
+              width="400"
+              styleClass="dialogo-confirmacion">
+
+        <p class="dialog-mensaje">
+            <i class="pi pi-exclamation-triangle" style="font-size:2rem; color:#f59e0b;" />
+            <br/>
+            ¿Está seguro de que desea eliminar este registro de simulación?
+            <br/>
+            <strong>Esta acción no se puede deshacer.</strong>
+        </p>
+
+        <h:form id="formDialog">
+            <div class="dialog-botones">
+            
+                <p:commandButton value="Sí, eliminar"
+                                 icon="pi pi-check"
+                                 action="#{simuladorBean.confirmarEliminacion}"
+                                 update=":formHistorial:tablaHistorial :growl"
+                                 oncomplete="PF('dlgEliminar').hide()"
+                                 styleClass="btn-confirmar-eliminar" />
+
+                <p:commandButton value="Cancelar"
+                                 icon="pi pi-times"
+                                 onclick="PF('dlgEliminar').hide(); return false;"
+                                 styleClass="btn-cancelar-dialog"
+                                 type="button" />
+            </div>
+        </h:form>
+    </p:dialog>
+
+    <div class="page-footer">
+        <span><i class="pi pi-user" /> Brayan Arley Velásquez Martínez | 20172578001</span>
+        <span><i class="pi pi-graduation-cap" /> Programación Avanzada – Grupo 302 – Universidad Distrital</span>
+    </div>
+
+</h:body>
+</html>
